@@ -119,6 +119,7 @@ spec:
           effect: NoSchedule
       containers:
         - name: prusa-device-plugin
+          terminationMessagePath: /tmp/termination-log
           image: squat/generic-device-plugin@sha256:a6bbfb74a0baed55959626dd92534a33eec6d5c78407c711f1b0e7c1c0d1355c
           args:
             - --device
