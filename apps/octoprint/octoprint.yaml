@@ -64,15 +64,15 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /octoprint
-            - name: host-dev
-              mountPath: /host/dev
           resources:
             requests:
               cpu: 100m
               memory: 256Mi
+              devic.es/prusa: 1
             limits:
               cpu: 500m
               memory: 512Mi
+              devic.es/prusa: 1
           startupProbe:
             tcpSocket:
               port: 5000
@@ -92,7 +92,73 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: octoprint-data
-        - name: host-dev
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: prusa-device-plugin
+  namespace: server
+  labels: &labels
+    app.kubernetes.io/name: prusa-device-plugin
+    app.kubernetes.io/component: device-plugin
+    app.kubernetes.io/part-of: server
+spec:
+  selector:
+    matchLabels: *labels
+  template:
+    metadata:
+      labels: *labels
+    spec:
+      automountServiceAccountToken: false
+      nodeSelector:
+        server.d-f.dev/node-role: pi
+      tolerations:
+        - key: server.d-f.dev/node-role
+          operator: Equal
+          value: pi
+          effect: NoSchedule
+      containers:
+        - name: prusa-device-plugin
+          image: squat/generic-device-plugin@sha256:a6bbfb74a0baed55959626dd92534a33eec6d5c78407c711f1b0e7c1c0d1355c
+          args:
+            - --device
+            - |
+              name: prusa
+              groups:
+                - paths:
+                    - path: /dev/serial/by-id/usb-Prusa_Research__prusa3d.com__Original_Prusa_i3_MK3_*-if00
+                      mountPath: /dev/ttyACM0
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+          readinessProbe: &health
+            httpGet:
+              path: /health
+              port: 8080
+          livenessProbe: *health
+          volumeMounts:
+            - name: plugins
+              mountPath: /var/lib/kubelet/device-plugins
+            - name: devices
+              mountPath: /dev
+              readOnly: true
+      volumes:
+        - name: plugins
+          hostPath:
+            path: /var/lib/kubelet/device-plugins
+            type: Directory
+        - name: devices
           hostPath:
             path: /dev
             type: Directory
