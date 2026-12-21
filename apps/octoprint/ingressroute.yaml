@@ -11,7 +11,7 @@ spec:
   entryPoints:
     - websecure
   routes:
-    - match: "Host(`octoprint.d-f.dev`) && Path(`/webcam/stream`) && Method(`GET`)"
+    - match: "Host(`octoprint.d-f.dev`) && (Path(`/webcam/stream`) || Path(`/webcam/webrtc`) || Path(`/webcam/snapshot`)) && Method(`GET`)"
       kind: Rule
       services:
         - name: octo-print
