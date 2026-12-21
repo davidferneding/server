@@ -200,7 +200,8 @@ spec:
     - Ingress
   ingress:
     - ports:
-        - port: 80
+        - port: 5000
+        - port: 8080
       from:
         - podSelector:
             matchLabels:

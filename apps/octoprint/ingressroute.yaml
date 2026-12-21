@@ -11,6 +11,18 @@ spec:
   entryPoints:
     - websecure
   routes:
+    - match: "Host(`octoprint.d-f.dev`) && Path(`/webcam/stream`) && Method(`GET`)"
+      kind: Rule
+      services:
+        - name: octo-print
+          port: 8080
+      middlewares:
+        - name: crowdsec
+          namespace: server
+        - name: authentik-auth
+          namespace: server
+        - name: octoprint-webcam
+          namespace: server
     - match: "Host(`octoprint.d-f.dev`)"
       kind: Rule
       services:
@@ -23,3 +35,17 @@ spec:
           namespace: server
   tls:
     certResolver: letsencrypt
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: octoprint-webcam
+  namespace: server
+  labels:
+    app.kubernetes.io/name: octoprint
+    app.kubernetes.io/component: middleware
+    app.kubernetes.io/part-of: server
+spec:
+  stripPrefix:
+    prefixes:
+      - /webcam

@@ -178,5 +178,9 @@ spec:
   selector:
     app.kubernetes.io/name: octoprint
   ports:
-    - port: 80
+    - name: http
+      port: 80
       targetPort: 5000
+    - name: webcam
+      port: 8080
+      targetPort: 8080
