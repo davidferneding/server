@@ -96,7 +96,7 @@ spec:
     spec:
       initContainers:
         - name: affine-migration
-          image: ghcr.io/toeverything/affine:0.27.4
+          image: ghcr.io/toeverything/affine:0.27.5
           command: ["sh", "-c", "node ./scripts/self-host-predeploy.js"]
           envFrom:
             - configMapRef:
@@ -124,7 +124,7 @@ spec:
               memory: 1Gi
       containers:
         - name: affine
-          image: ghcr.io/toeverything/affine:0.27.4
+          image: ghcr.io/toeverything/affine:0.27.5
           ports:
             - containerPort: 3010
           envFrom:
